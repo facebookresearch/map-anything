@@ -569,7 +569,7 @@ We provide a demo script for interactive 3D visualization of metric reconstructi
 
 ```bash
 # Terminal 1: Start the Rerun server
-rerun --serve --port 2004 --web-viewer-port 2006
+rerun --serve-web --port 2004 --web-viewer-port 2006
 
 # Terminal 2: Run MapAnything demo
 python scripts/demo_images_only_inference.py \
@@ -594,7 +594,7 @@ We provide a demo script to run MapAnything inference on COLMAP outputs. The scr
 
 ```bash
 # Terminal 1: Start the Rerun server
-rerun --serve --port 2004 --web-viewer-port 2006
+rerun --serve-web --port 2004 --web-viewer-port 2006
 
 # Terminal 2: Run MapAnything inference on COLMAP output folder
 python scripts/demo_inference_on_colmap_outputs.py \
@@ -746,7 +746,7 @@ You can visualize the exported COLMAP reconstruction using Rerun:
 
 ```bash
 # Terminal 1: Start the Rerun server
-rerun --serve --port 2004 --web-viewer-port 2006
+rerun --serve-web --port 2004 --web-viewer-port 2006
 
 # Terminal 2: Visualize the COLMAP reconstruction
 python scripts/visualize_colmap_format_in_rerun.py --scene_dir=/YOUR/OUTPUT_DIR/ --connect
