@@ -203,7 +203,7 @@ if __name__ == "__main__":
     parser = get_parser()
     script_add_rerun_args(
         parser
-    )  # Options: --headless, --connect, --serve, --addr, --save, --stdout
+    )  # Options: --headless, --connect, --serve, --url, --save, --stdout
     args = parser.parse_args()
 
     dataset = MPSDWAI(
