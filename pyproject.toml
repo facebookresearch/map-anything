@@ -19,8 +19,7 @@ dependencies = [
     "plyfile",
     "python-box",
     "requests",
-    "rerun-sdk~=0.39.0; python_version < '3.11'",  # Last release supporting Python 3.10
-    "rerun-sdk~=0.45.0; python_version >= '3.11'",
+    "rerun-sdk~=0.46.0",
     "safetensors",
     "tensorboard",
     "tqdm",
