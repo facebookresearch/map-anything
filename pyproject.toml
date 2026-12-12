@@ -19,7 +19,7 @@ dependencies = [
     "plyfile",
     "python-box",
     "requests",
-    "rerun-sdk~=0.24.1",
+    "rerun-sdk~=0.46.0",
     "safetensors",
     "tensorboard",
     "tqdm",
@@ -47,7 +47,10 @@ mast3r = ["mast3r @ git+https://github.com/Nik-V9/mast3r.git@main#egg=mast3r"]
 must3r = ["must3r @ git+https://github.com/naver/must3r.git@main#egg=must3r"]
 pi3 = ["pi3 @ git+https://github.com/yyfz/Pi3.git@main#egg=pi3"]
 pow3r = ["pow3r @ git+https://github.com/Nik-V9/pow3r.git@main#egg=pow3r"]
-vggt-omega = ["vggt-omega @ git+https://github.com/facebookresearch/vggt-omega.git@main#egg=vggt-omega"]
+vggt-omega = [
+    "rerun-sdk[numpy1]",  # vggt-omega needs numpy<2, and pyarrow 26 needs numpy>=2
+    "vggt-omega @ git+https://github.com/facebookresearch/vggt-omega.git@main#egg=vggt-omega",
+]
 depth-anything-3 = ["depth-anything-3 @ git+https://github.com/Nik-V9/depth-anything-3.git@main#egg=depth-anything-3"]
 rmvd = ["rmvd @ git+https://github.com/infinity1096/robustmvd.git@master#egg=rmvd"]
 

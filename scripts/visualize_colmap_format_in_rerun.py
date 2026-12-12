@@ -11,7 +11,7 @@ the 3D point cloud, camera poses, and optionally images in the Rerun viewer.
 
 Usage:
     # Start Rerun server first
-    rerun --serve --port 2004 --web-viewer-port 2006
+    rerun --serve-web --port 2004 --web-viewer-port 2006
 
     # Then run the visualization
     python visualize_colmap_format_in_rerun.py --scene_dir /path/to/scene/
