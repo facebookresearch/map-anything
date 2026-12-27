@@ -194,6 +194,24 @@ for i, pred in enumerate(predictions):
     img_no_norm = pred["img_no_norm"]         # Denormalized input images for visualization (B, H, W, 3)
 ```
 
+**Capture coverage and metric validation.** For a walk-through or other multi-view scene, include overlapping images from different camera positions and viewing directions. A sequence taken from one position, or a gap between room captures, does not independently establish the geometry of unseen or poorly observed surfaces.
+
+The metric outputs from image-only inference are estimates, not independently calibrated measurements. If scale matters downstream, compare predicted distances against independently measured references. For example, when two camera positions are known, their predicted separation can be checked using the translation columns of their camera-to-world poses:
+
+```python
+from math import dist
+
+# Choose two views for which the camera-centre separation is measured.
+# Replace the illustrative reference distance (in metres) with your measurement.
+reference_distance_m = 1.0
+camera_a = predictions[0]["camera_poses"][0, :3, 3].tolist()
+camera_b = predictions[1]["camera_poses"][0, :3, 3].tolist()
+predicted_distance_m = dist(camera_a, camera_b)
+print(f"Absolute baseline error: {abs(predicted_distance_m - reference_distance_m):.3f} m")
+```
+
+Use several independently measured distances rather than treating one baseline as a global accuracy guarantee. If calibrated metric geometry is available, see [Multi-Modal Inference](#multi-modal-inference) for supplying it as input.
+
 ### Multi-Modal Inference
 
 MapAnything supports flexible combinations of geometric inputs for enhanced metric reconstruction. Steps to try it out:
