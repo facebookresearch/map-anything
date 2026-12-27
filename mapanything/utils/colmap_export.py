@@ -16,7 +16,10 @@ import numpy as np
 import trimesh
 from PIL import Image
 
-from mapanything.utils.geometry import closed_form_pose_inverse
+from mapanything.utils.geometry import (
+    closed_form_pose_inverse,
+    opencv_to_colmap_intrinsics,
+)
 
 try:
     import open3d as o3d
@@ -448,8 +451,9 @@ def export_predictions_to_colmap(
         all_colors.append(colors[combined_mask])
         all_masks.append(combined_mask)
 
-        # Collect camera parameters
-        intrinsics_list.append(pred["intrinsics"][0].cpu().numpy())
+        # Use COLMAP pixel centers for both camera parameters and Point2D projections.
+        intrinsics = pred["intrinsics"][0].cpu().numpy()
+        intrinsics_list.append(opencv_to_colmap_intrinsics(intrinsics))
         # Convert cam2world to world2cam for COLMAP
         cam2world = pred["camera_poses"][0].cpu().numpy()
         world2cam = closed_form_pose_inverse(cam2world[None])[0]
