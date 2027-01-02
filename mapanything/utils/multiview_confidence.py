@@ -161,9 +161,19 @@ def compute_multiview_depth_confidence(
     batch_size, height, width, _ = depth_z[0].shape
 
     # Compute frustum intersection matrix for efficiency
-    frustum_intersection = _compute_frustum_intersection_matrix(
-        intrinsics, camera_poses, depth_z, frustum_chunk_size, device
-    )
+    # Each batch element is a separate scene with its own overlapping views
+    frustum_intersection = torch.stack(
+        [
+            _compute_frustum_intersection_matrix(
+                [intr[b : b + 1] for intr in intrinsics],
+                [pose[b : b + 1] for pose in camera_poses],
+                [depth[b : b + 1] for depth in depth_z],
+                frustum_chunk_size,
+                device,
+            )
+            for b in range(batch_size)
+        ]
+    )  # (B, num_views, num_views)
 
     # Compute pts3d in camera frame, world frame, and world2cam transforms for each view
     pts3d_world = []
@@ -184,12 +194,10 @@ def compute_multiview_depth_confidence(
     # Compute confidence for each view
     confidence_list = []
     for src_idx in range(num_views):
-        # Get overlapping view indices based on frustum intersection
-        ov_mask = frustum_intersection[src_idx]
-        ov_inds = ov_mask.nonzero(as_tuple=True)[0]
-
-        # Exclude self
-        ov_inds = ov_inds[ov_inds != src_idx]
+        # Get view indices that overlap in any batch element based on frustum intersection
+        ov_mask = frustum_intersection[:, src_idx].clone()  # (B, num_views)
+        ov_mask[:, src_idx] = False
+        ov_inds = ov_mask.any(dim=0).nonzero(as_tuple=True)[0]
 
         if len(ov_inds) == 0:
             # No overlapping views, return ones
@@ -224,9 +232,11 @@ def compute_multiview_depth_confidence(
                 src_pts_tgt_cam, intrinsics[tgt_idx]
             )  # (B, H, W, 3) with (x, y, expected_depth)
 
-            # Check which points are valid (in image and positive depth)
+            # Check which points are valid (in image, positive depth and overlapping view)
             valid_projection = (
-                _in_image(projected, height, width, min_depth=0.04) & valid_src_depth
+                _in_image(projected, height, width, min_depth=0.04)
+                & valid_src_depth
+                & ov_mask[:, tgt_idx, None, None]
             )
 
             # Sample depth at projected locations
@@ -273,6 +283,8 @@ def compute_multiview_depth_confidence(
         # Compute confidence as ratio of inliers
         epsilon = 1e-10
         confidence = inlier_count / (inlier_count + outlier_count + epsilon)
+        # Batch elements with no overlapping views get ones
+        confidence[~ov_mask.any(dim=1)] = 1.0
         confidence_list.append(confidence)
 
     return confidence_list
