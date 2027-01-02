@@ -342,7 +342,8 @@ def crop_image_and_other_optional_info(
             - List of cropped additional quantities (if provided or None)
     """
     image = ImageList(image)
-    left, top, right, bottom = crop_bbox
+    # Pillow 13.1 does not accept NumPy integers in crop()
+    left, top, right, bottom = (int(value) for value in crop_bbox)
 
     image = image.crop((left, top, right, bottom))
     if depthmap is not None:
